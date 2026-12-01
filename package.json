@@ -1,13 +1,13 @@
 {
-  "name": "animated-shorts-kit",
+  "name": "kid-vs-casino-short",
   "private": true,
   "scripts": {
-    "studio": "remotion studio src/index.ts",
-    "still": "remotion still src/index.ts Preview out/still.png --frame=60",
-    "preview": "remotion render src/index.ts Preview out/preview_lite.mp4",
-    "gates": "tsx --tsconfig src/videos/01_example/tsconfig.json src/engine/check/gates.ts",
-    "still:full": "REMOTION_LOOK=full remotion still src/index.ts Preview out/still_full.png --frame=60",
-    "preview:full": "REMOTION_LOOK=full remotion render src/index.ts Preview out/preview_full.mp4"
+    "studio": "VIDEO=03_casino remotion studio src/index.ts",
+    "still": "VIDEO=03_casino remotion still src/index.ts Preview out/still.png --frame=60",
+    "preview": "VIDEO=03_casino remotion render src/index.ts Preview out/preview_lite.mp4",
+    "gates": "VIDEO=03_casino tsx --tsconfig src/videos/03_casino/tsconfig.json src/engine/check/gates.ts",
+    "still:full": "VIDEO=03_casino REMOTION_LOOK=full remotion still src/index.ts Preview out/still_full.png --frame=60",
+    "preview:full": "VIDEO=03_casino REMOTION_LOOK=full remotion render src/index.ts Preview out/preview_full.mp4"
   },
   "dependencies": {
     "@fontsource/archivo-black": "^5.3.0",

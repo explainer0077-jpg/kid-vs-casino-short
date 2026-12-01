@@ -1,0 +1,110 @@
+{
+  "total": 56.72,
+  "lines": [
+    {
+      "shot": "hook",
+      "who": "narr",
+      "text": "A twelve-year-old cracked the unbreakable puzzle in the grandest casino in town without placing a single bet.",
+      "s": 0.0,
+      "e": 6.08
+    },
+    {
+      "shot": "arrive",
+      "who": "narr",
+      "text": "For thirty years, nobody solved it. The owner dared every genius in the city.",
+      "s": 6.4244,
+      "e": 11.325066666666668
+    },
+    {
+      "shot": "challenge",
+      "who": "owner",
+      "text": "A children's riddle, boy? Solve it, and the grand prize is yours.",
+      "s": 11.603866666666669,
+      "e": 13.792179166666669
+    },
+    {
+      "shot": "challenge",
+      "who": "kid",
+      "text": "I don't gamble, sir. I watch.",
+      "s": 13.988979166666669,
+      "e": 15.305562500000002
+    },
+    {
+      "shot": "puzzle",
+      "who": "narr",
+      "text": "On a velvet tray: gold, key, mirror. The plaque asked: what does this house fear most?",
+      "s": 15.633562500000002,
+      "e": 21.411375
+    },
+    {
+      "shot": "tries",
+      "who": "narr",
+      "text": "The big man took the gold. Nothing. The lady tried the key. Nothing. Then the owner did something he never noticed.",
+      "s": 21.673775,
+      "e": 28.839754166666665
+    },
+    {
+      "shot": "notice",
+      "who": "narr",
+      "text": "Every time anyone got close, he straightened the mirror. One small turn.",
+      "s": 29.118554166666666,
+      "e": 33.528220833333336
+    },
+    {
+      "shot": "notice",
+      "who": "kid",
+      "text": "Not gold. Not a key. The one thing money can't buy.",
+      "s": 33.708620833333335,
+      "e": 35.480558333333335
+    },
+    {
+      "shot": "solve",
+      "who": "narr",
+      "text": "He raised the mirror. Chandelier light hit the brass dial and a word hidden in shadow burned bright: TRUTH.",
+      "s": 35.79215833333333,
+      "e": 41.94286666666667
+    },
+    {
+      "shot": "stunned",
+      "who": "owner",
+      "text": "That's... that's not possible.",
+      "s": 42.303666666666665,
+      "e": 43.294
+    },
+    {
+      "shot": "stunned",
+      "who": "kid",
+      "text": "No, sir. Just visible.",
+      "s": 43.5072,
+      "e": 44.60309583333333
+    },
+    {
+      "shot": "twist",
+      "who": "narr",
+      "text": "Then the kid held up the prize, a gold key.",
+      "s": 44.963895833333325,
+      "e": 47.71804166666666
+    },
+    {
+      "shot": "twist",
+      "who": "kid",
+      "text": "You said nobody beats this house. You're right. They don't win here. They get hired. That crowd? Your staff.",
+      "s": 47.88204166666666,
+      "e": 51.374041666666656
+    },
+    {
+      "shot": "twist",
+      "who": "kid",
+      "text": "So I didn't come to beat the casino. I came to apply.",
+      "s": 51.62004166666666,
+      "e": 53.30899999999999
+    },
+    {
+      "shot": "twist",
+      "who": "narr",
+      "text": "He took the job. And changed the sign.",
+      "s": 53.55499999999999,
+      "e": 56.02966666666666
+    }
+  ]
+}

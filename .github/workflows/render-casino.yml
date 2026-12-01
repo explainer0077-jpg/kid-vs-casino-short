@@ -1,0 +1,116 @@
+name: Render Casino Short
+
+# Same fast path as the original studio: render frame ranges in parallel on separate
+# runners, concatenate losslessly, then mux the pre-mixed audio track onto the result.
+on:
+  workflow_dispatch:
+    inputs:
+      light:
+        description: 'Light tier to render'
+        required: true
+        default: 'Full'
+        type: choice
+        options:
+          - Lite
+          - Full
+          - Both
+
+env:
+  VIDEO: 03_casino
+  SHARD_FRAMES: 171
+  TOTAL_FRAMES: 1702
+
+jobs:
+  render:
+    name: Render ${{ matrix.light }} shard ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        light: ${{ fromJSON(inputs.light == 'Lite' && '["lite"]' || inputs.light == 'Full' && '["full"]' || '["lite","full"]') }}
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    env:
+      REMOTION_LOOK: ${{ matrix.light }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Remotion browser
+        run: npx remotion browser ensure
+
+      - name: Run TypeScript gates
+        run: npx tsx --tsconfig src/videos/03_casino/tsconfig.json src/engine/check/gates.ts
+
+      - name: Render frames ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          START=$(( ${{ matrix.shard }} * SHARD_FRAMES ))
+          END=$(( START + SHARD_FRAMES - 1 ))
+          if [ "$END" -ge "$TOTAL_FRAMES" ]; then END=$(( TOTAL_FRAMES - 1 )); fi
+          if [ "$START" -ge "$TOTAL_FRAMES" ]; then echo "empty shard"; mkdir -p out; ffmpeg -y -loglevel error -f lavfi -i color=c=black:s=1080x1920:r=30 -frames:v 1 -pix_fmt yuv420p out/shard.mp4; exit 0; fi
+          mkdir -p out
+          npx remotion render src/index.ts Video out/shard.mp4 \
+            --frames=$START-$END \
+            --props='{"voice":false}' \
+            --codec h264 --crf 18 --concurrency 2 \
+            --timeout 180000 --log=error
+
+      - name: Upload shard
+        uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.light }}-${{ matrix.shard }}
+          path: out/shard.mp4
+          if-no-files-found: error
+          retention-days: 1
+
+  assemble:
+    name: Assemble ${{ matrix.light }} MP4 with audio
+    if: always()
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        light: ${{ fromJSON(inputs.light == 'Lite' && '["lite"]' || inputs.light == 'Full' && '["full"]' || '["lite","full"]') }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download shards
+        uses: actions/download-artifact@v4
+        with:
+          pattern: shard-${{ matrix.light }}-*
+          path: shards
+
+      - name: Concatenate and mux audio
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          for i in $(seq 0 9); do
+            ffmpeg -y -loglevel error -i "shards/shard-${{ matrix.light }}-$i/shard.mp4" \
+              -c copy -bsf:v h264_mp4toannexb "shards/${{ matrix.light }}-$i.ts"
+          done
+          LIST=$(seq 0 9 | sed "s#^#shards/${{ matrix.light }}-#; s#\$#.ts#" | paste -sd'|' -)
+          ffmpeg -y -loglevel error -i "concat:$LIST" -c:v copy -an out/silent.mp4
+          ffmpeg -y -loglevel error -i out/silent.mp4 -i public/casino/mix.wav \
+            -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -shortest \
+            out/03_casino_${{ matrix.light }}_1080x1920.mp4
+
+      - name: Upload final MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: casino-${{ matrix.light }}-1080x1920
+          path: out/03_casino_${{ matrix.light }}_1080x1920.mp4
+          if-no-files-found: error
+          retention-days: 14
