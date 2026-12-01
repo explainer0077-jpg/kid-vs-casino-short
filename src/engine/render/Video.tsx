@@ -141,11 +141,13 @@ const Post: React.FC<{k: number; focus: number; cInf: number; tod: ReturnType<ty
   if (fx.cv && LOOK_COLOUR) fx.cv.set(LOOK_COLOUR[tod]);
   if (X('nograde')) fx.grade.amount = 0; if (X('nolens')) fx.lens.cInf = 0; if (X('nonoise')) fx.noise.blendMode.opacity.value = 0; if (X('nobloom')) fx.bloom.intensity = 0;
   useEffect(() => () => { fx.ink.dispose(); fx.lens.dispose(); fx.ao.dispose(); }, [fx]);
+  // R3F never auto-disposes <primitive> objects. Do NOT pass dispose={null} here: applyProps
+  // assigns it onto the instance and destroys the dispose() method the cleanup above needs.
   return useMemo(() => (
     <EffectComposer multisampling={4}>
-      <primitive object={fx.ao} dispose={null} /><primitive object={fx.bloom} dispose={null} />{!X('noink') && <primitive object={fx.ink} dispose={null} />}
-      <primitive object={fx.lens.pre} dispose={null} /><primitive object={fx.lens.main} dispose={null} />
-      {!X('notone') && <primitive object={fx.tone} dispose={null} />}{fx.cv && !X('nocolour') && <primitive object={fx.cv} dispose={null} />}<primitive object={fx.grade} dispose={null} /><primitive object={fx.noise} dispose={null} />
+      <primitive object={fx.ao} /><primitive object={fx.bloom} />{!X('noink') && <primitive object={fx.ink} />}
+      <primitive object={fx.lens.pre} /><primitive object={fx.lens.main} />
+      {!X('notone') && <primitive object={fx.tone} />}{fx.cv && !X('nocolour') && <primitive object={fx.cv} />}<primitive object={fx.grade} /><primitive object={fx.noise} />
     </EffectComposer>), [fx]);
 };
 
