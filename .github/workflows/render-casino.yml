@@ -93,6 +93,13 @@ jobs:
           pattern: shard-${{ matrix.light }}-*
           path: shards
 
+      - name: Install and verify FFmpeg
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          ffmpeg -version
+
       - name: Concatenate and mux audio
         run: |
           set -euo pipefail
