@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+build/
+dist/
+.remotion/
+
+# Rendered media
+*.mp4
+*.mov
+*.webm
+*.m4v
+
+# Generated output directory
+out/
+
+# Environment / credentials
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+.npmrc
+.yarnrc
+.yarnrc.yml
+.git-credentials
+id_rsa*
+id_ed25519*
+
+# Temporary / editor / OS files
+*.tmp
+*.temp
+*.bak
+*.log
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+.pytest_cache/
+.cache/
