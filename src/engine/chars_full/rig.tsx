@@ -297,9 +297,13 @@ function viseme(f: number, s: number): Vis {
 export function computePose(c: PersonP, f: number, view: View, dir: number, cam?: THREE.Vector3): Pose {
   const L = LOOKS[c.who], s = c.seed ?? (c.who.length * 1.37 + c.p[0] * 3.1 + c.p[2] * 1.7);
   const ctx: Ctx = {f, t: f / 30, lf: c.lf ?? f, s, view, pace: c.pace ?? 1.45, dir, pointUp: !!c.pointUp, scale: L.scale ?? 1};
-  let p = ACTS[c.act ?? 'idle'](ctx); p.expr = c.expr ?? 'neutral';
+  let p = ACTS[c.act ?? 'idle'](ctx);
+  // Expressions are keys of EXPR, not action names. Fall back so a bad value can never
+  // reach Character as `EXPR[undefined]` (TypeError reading 'e').
+  const want = c.expr ?? 'neutral'; p.expr = (EXPR as any)[want] ? want as Expr : 'neutral';
   if (c.from && (c.k ?? 1) < 1) {
-    const q = ACTS[c.from.act]({...ctx, lf: 999}); q.expr = c.from.expr ?? p.expr;
+    const q = ACTS[c.from.act]({...ctx, lf: 999});
+    const fromWant = c.from.expr ?? p.expr; q.expr = (EXPR as any)[fromWant] ? fromWant as Expr : p.expr;
     p = blend(q, p, sm(c.k ?? 1));
   }
   if (c.talk) { p.vis = viseme(f, s); p.hd += 0.03 * Math.sin(f * 0.37 + s); p.hy += 0.005 * Math.abs(Math.sin(f * 0.5 + s)); p.brow += 0.012 * Math.pow(pos(Math.sin(f * 0.21 + s)), 3); }

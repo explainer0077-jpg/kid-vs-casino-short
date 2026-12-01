@@ -58,7 +58,7 @@ export function stage(f: number): Stage {
       break;
     }
     case 'puzzle': {
-      P.push({who: 'kid', p: KID, ...seq(lf, [[0, 'lookSide', 'think']] as Beat[]), gaze: [0.4, 1.1, 0.7], seed: 1});
+      P.push({who: 'kid', p: KID, ...seq(lf, [[0, 'lookSide', 'neutral']] as Beat[]), gaze: [0.4, 1.1, 0.7], seed: 1});
       P.push({who: 'shopper2', p: OWNER, ...seq(lf, [[0, 'idle', 'smug']] as Beat[]), gaze: KID, seed: 2});
       P.push(...crowd(lf, 'neutral'));
       break;
@@ -73,7 +73,7 @@ export function stage(f: number): Stage {
     }
     case 'notice': {
       P.push({who: 'kid', p: KID, ...seq(lf, [
-        [0, 'lookSide', 'think'], [W('notice', 'straightened'), 'think', 'surprised'],
+        [0, 'lookSide', 'neutral'], [W('notice', 'straightened'), 'think', 'surprised'],
         [W('notice', 'turn.') + 8, 'eureka', 'happy'], [W('notice', 'Not'), 'present', 'smirk'],
       ] as Beat[]), talk: talking(lf, 'notice', 'Not', 'buy.'), gaze: [0.42, 1.1, 0.7], seed: 1});
       P.push({who: 'shopper2', p: OWNER, ...seq(lf, [[0, 'idle', 'smug'], [W('notice', 'straightened'), 'present', 'fake']] as Beat[]), gaze: [0.42, 1.1, 0.7], seed: 2});
