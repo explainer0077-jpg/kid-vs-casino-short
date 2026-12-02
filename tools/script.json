@@ -1,0 +1,38 @@
+{
+  "video": "03_casino",
+  "scenes": [
+    {"id": "hook", "lines": [
+      {"speaker": "narr", "text": "A twelve-year-old cracked the unbreakable puzzle in the grandest casino in town without placing a single bet.", "pause": 0.35, "style": "urgent"}
+    ]},
+    {"id": "arrive", "lines": [
+      {"speaker": "narr", "text": "For thirty years, nobody solved it. The owner dared every genius in the city.", "pause": 0.30, "style": "curious"}
+    ]},
+    {"id": "challenge", "lines": [
+      {"speaker": "owner", "text": "A children's riddle, boy? Solve it, and the grand prize is yours.", "pause": 0.22, "style": "smug"},
+      {"speaker": "kid", "text": "I don't gamble, sir. I watch.", "pause": 0.34, "style": "calm"}
+    ]},
+    {"id": "puzzle", "lines": [
+      {"speaker": "narr", "text": "On a velvet tray: gold, key, mirror. The plaque asked: what does this house fear most?", "pause": 0.28, "style": "curious"}
+    ]},
+    {"id": "tries", "lines": [
+      {"speaker": "narr", "text": "The big man took the gold. Nothing. The lady tried the key. Nothing. Then the owner did something he never noticed.", "pause": 0.30, "style": "suspenseful"}
+    ]},
+    {"id": "notice", "lines": [
+      {"speaker": "narr", "text": "Every time anyone got close, he straightened the mirror. One small turn.", "pause": 0.20, "style": "suspenseful"},
+      {"speaker": "kid", "text": "Not gold. Not a key. The one thing money can't buy.", "pause": 0.32, "style": "dramatic"}
+    ]},
+    {"id": "solve", "lines": [
+      {"speaker": "narr", "text": "He raised the mirror. Chandelier light hit the brass dial and a word hidden in shadow burned bright: TRUTH.", "pause": 0.38, "style": "excited"}
+    ]},
+    {"id": "stunned", "lines": [
+      {"speaker": "owner", "text": "That's... that's not possible.", "pause": 0.22, "style": "shocked"},
+      {"speaker": "kid", "text": "No, sir. Just visible.", "pause": 0.38, "style": "calm"}
+    ]},
+    {"id": "twist", "lines": [
+      {"speaker": "narr", "text": "Then the kid held up the prize, a gold key.", "pause": 0.18, "style": "suspenseful"},
+      {"speaker": "kid", "text": "You said nobody beats this house. You're right. They don't win here. They get hired. That crowd? Your staff.", "pause": 0.26, "style": "dramatic"},
+      {"speaker": "kid", "text": "So I didn't come to beat the casino. I came to apply.", "pause": 0.26, "style": "excited"},
+      {"speaker": "narr", "text": "He took the job. And changed the sign.", "pause": 0.40, "style": "dramatic"}
+    ]}
+  ]
+}

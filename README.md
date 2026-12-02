@@ -45,6 +45,20 @@ mixed with a procedurally composed D-minor suspense score and SFX. The single `m
 audio source; the GitHub workflow muxes it onto the concatenated video so the final MP4 has a
 real audio track. Dialogue is audible, not just subtitled; word-synced captions are a bonus.
 
+## Narration system (permanent upgrade)
+
+This repository now carries the reusable professional narration pipeline:
+
+- `tools/script.json` — scene-level script (`scenes[].lines[]` with speaker, text, pause, style).
+- `audio.config.json` — ElevenLabs provider, default voice, per-speaker voice IDs, model, voice settings and delivery styles. No key is stored here.
+- `tools/elevenlabs/generate_narration.mjs` — official ElevenLabs TTS, caching by hash of script+voice+settings, retry/backoff on 429/5xx, hard failure on missing key/API error, ffprobe validation, word/scene timing output.
+- `tools/elevenlabs/mix_audio.mjs` — mixes narration with optional music/SFX beds, loudnorm to −14 LUFS, validates duration and audio stream.
+- `tools/elevenlabs/build_audio.mjs` — one command: narration → mix → Remotion `timeline.ts`.
+
+Run `npm run narrate` (or `npm run narrate:force` to ignore cache). `ELEVENLABS_API_KEY` must be set locally or supplied by the GitHub repository secret. There is deliberately **no fallback provider**.
+
+The committed `public/casino/mix.wav` was produced by the legacy Google-TTS builder (`tools/build_audio.py`) before this upgrade; it is retained untouched so the existing video is unchanged. Regenerating with ElevenLabs is opt-in via the workflow input `regenerate_narration`.
+
 ## GitHub Actions
 
 Push to GitHub, then run **Actions → Render Casino Short → Run workflow** and choose

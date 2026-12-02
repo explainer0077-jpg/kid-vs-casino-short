@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Build the complete audio track and the timing contract for 03_casino.
+"""LEGACY audio builder for the already-rendered 03_casino short.
+
+New projects must use tools/elevenlabs/build_audio.mjs (ElevenLabs is the default
+narration provider). This file is kept only so the existing committed audio remains
+reproducible; it is not part of the upgraded production system.
 
 Narration/character speech: Google's public Translate TTS endpoint (no API key).
 Music + SFX: deterministic synthesis with numpy. Everything is mixed to a single

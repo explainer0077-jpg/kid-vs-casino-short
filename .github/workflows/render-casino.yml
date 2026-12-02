@@ -14,6 +14,11 @@ on:
           - Lite
           - Full
           - Both
+      regenerate_narration:
+        description: 'Regenerate narration with ElevenLabs (otherwise use committed cached audio)'
+        required: false
+        default: false
+        type: boolean
 
 env:
   VIDEO: 03_casino
@@ -21,7 +26,59 @@ env:
   TOTAL_FRAMES: 1702
 
 jobs:
+  narration:
+    name: Generate ElevenLabs narration (opt-in)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install and verify FFmpeg
+        if: inputs.regenerate_narration
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          ffmpeg -version
+
+      - name: Generate narration from approved script
+        if: inputs.regenerate_narration
+        run: node tools/elevenlabs/build_audio.mjs --video 03_casino --script tools/script.json --config audio.config.json --force
+
+      - name: Use committed cached narration
+        if: ${{ !inputs.regenerate_narration }}
+        run: echo "Using committed public/casino/mix.wav (ElevenLabs cache). No API call made."
+
+      - name: Upload regenerated narration
+        if: inputs.regenerate_narration
+        uses: actions/upload-artifact@v4
+        with:
+          name: narration
+          path: |
+            public/casino/voice.wav
+            public/casino/mix.wav
+            public/casino/audio_timings.json
+            src/videos/03_casino/timeline.ts
+            tools/words.json
+            tools/script.txt
+          if-no-files-found: error
+          retention-days: 1
+
   render:
+    needs: narration
     name: Render ${{ matrix.light }} shard ${{ matrix.shard }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -36,6 +93,13 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Download regenerated narration (if any)
+        uses: actions/download-artifact@v4
+        with:
+          name: narration
+          path: .
+          if-no-files-found: ignore
+
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
         with:
@@ -45,6 +109,13 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Install and verify FFmpeg
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          ffmpeg -version
 
       - name: Install Remotion browser
         run: npx remotion browser ensure
@@ -66,6 +137,14 @@ jobs:
             --codec h264 --crf 18 --concurrency 2 \
             --timeout 180000 --log=error
 
+      - name: Validate shard
+        run: |
+          set -euo pipefail
+          START=$(( ${{ matrix.shard }} * SHARD_FRAMES ))
+          END=$(( START + SHARD_FRAMES - 1 ))
+          if [ "$END" -ge "$TOTAL_FRAMES" ]; then END=$(( TOTAL_FRAMES - 1 )); fi
+          bash tools/check_shards.sh out/shard.mp4 $START $END
+
       - name: Upload shard
         uses: actions/upload-artifact@v4
         with:
@@ -77,7 +156,7 @@ jobs:
   assemble:
     name: Assemble ${{ matrix.light }} MP4 with audio
     if: always()
-    needs: render
+    needs: [narration, render]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -86,6 +165,13 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
+      - name: Download regenerated narration (if any)
+        uses: actions/download-artifact@v4
+        with:
+          name: narration
+          path: .
+          if-no-files-found: ignore
 
       - name: Download shards
         uses: actions/download-artifact@v4
@@ -100,6 +186,15 @@ jobs:
           sudo apt-get install -y ffmpeg
           ffmpeg -version
 
+      - name: Validate downloaded shards
+        run: |
+          set -euo pipefail
+          for i in $(seq 0 9); do
+            START=$(( i * SHARD_FRAMES )); END=$(( START + SHARD_FRAMES - 1 ))
+            if [ "$END" -ge "$TOTAL_FRAMES" ]; then END=$(( TOTAL_FRAMES - 1 )); fi
+            bash tools/check_shards.sh "shards/shard-${{ matrix.light }}-$i/shard.mp4" "$START" "$END"
+          done
+
       - name: Concatenate and mux audio
         run: |
           set -euo pipefail
@@ -113,6 +208,9 @@ jobs:
           ffmpeg -y -loglevel error -i out/silent.mp4 -i public/casino/mix.wav \
             -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -shortest \
             out/03_casino_${{ matrix.light }}_1080x1920.mp4
+
+      - name: Validate final MP4
+        run: bash tools/check_final.sh out/03_casino_${{ matrix.light }}_1080x1920.mp4 $(ffprobe -v error -show_entries format=duration -of csv=p=0 public/casino/mix.wav)
 
       - name: Upload final MP4
         uses: actions/upload-artifact@v4
