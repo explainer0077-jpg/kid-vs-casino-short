@@ -19,9 +19,29 @@ on:
         required: false
         default: false
         type: boolean
+      video:
+        description: 'Story folder under src/videos (case-sensitive)'
+        required: false
+        default: '03_casino'
+        type: string
+      script:
+        description: 'Scene-level script JSON'
+        required: false
+        default: 'tools/script.json'
+        type: string
+      audio_config:
+        description: 'ElevenLabs audio config JSON'
+        required: false
+        default: 'audio.config.json'
+        type: string
+      narration_only:
+        description: 'Narration QC test only — skip all render and assembly jobs'
+        required: false
+        default: false
+        type: boolean
 
 env:
-  VIDEO: 03_casino
+  VIDEO: ${{ inputs.video }}
   SHARD_FRAMES: 171
   TOTAL_FRAMES: 1702
 
@@ -56,11 +76,11 @@ jobs:
 
       - name: Generate narration from approved script
         if: inputs.regenerate_narration
-        run: node tools/elevenlabs/build_audio.mjs --video 03_casino --script tools/script.json --config audio.config.json --force
+        run: node tools/elevenlabs/build_audio.mjs --video "${{ inputs.video }}" --script "${{ inputs.script }}" --config "${{ inputs.audio_config }}" --force
 
       - name: Use committed cached narration
         if: ${{ !inputs.regenerate_narration }}
-        run: echo "Using committed public/casino/mix.wav (ElevenLabs cache). No API call made."
+        run: echo "Using committed public/${{ inputs.video }}/mix.wav (ElevenLabs cache). No API call made."
 
       - name: Upload regenerated narration
         if: inputs.regenerate_narration
@@ -68,16 +88,17 @@ jobs:
         with:
           name: narration
           path: |
-            public/casino/voice.wav
-            public/casino/mix.wav
-            public/casino/audio_timings.json
-            src/videos/03_casino/timeline.ts
+            public/${{ inputs.video }}/voice.wav
+            public/${{ inputs.video }}/mix.wav
+            public/${{ inputs.video }}/audio_timings.json
+            src/videos/${{ inputs.video }}/timeline.ts
             tools/words.json
             tools/script.txt
           if-no-files-found: error
           retention-days: 1
 
   render:
+    if: ${{ !inputs.narration_only }}
     needs: narration
     name: Render ${{ matrix.light }} shard ${{ matrix.shard }}
     runs-on: ubuntu-latest
@@ -121,7 +142,7 @@ jobs:
         run: npx remotion browser ensure
 
       - name: Run TypeScript gates
-        run: npx tsx --tsconfig src/videos/03_casino/tsconfig.json src/engine/check/gates.ts
+        run: npx tsx --tsconfig src/videos/${{ inputs.video }}/tsconfig.json src/engine/check/gates.ts
 
       - name: Render frames ${{ matrix.shard }}
         run: |
@@ -155,7 +176,7 @@ jobs:
 
   assemble:
     name: Assemble ${{ matrix.light }} MP4 with audio
-    if: always()
+    if: ${{ !inputs.narration_only }}
     needs: [narration, render]
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -205,17 +226,17 @@ jobs:
           done
           LIST=$(seq 0 9 | sed "s#^#shards/${{ matrix.light }}-#; s#\$#.ts#" | paste -sd'|' -)
           ffmpeg -y -loglevel error -i "concat:$LIST" -c:v copy -an out/silent.mp4
-          ffmpeg -y -loglevel error -i out/silent.mp4 -i public/casino/mix.wav \
+          ffmpeg -y -loglevel error -i out/silent.mp4 -i public/${{ inputs.video }}/mix.wav \
             -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -shortest \
-            out/03_casino_${{ matrix.light }}_1080x1920.mp4
+            out/${{ inputs.video }}_${{ matrix.light }}_1080x1920.mp4
 
       - name: Validate final MP4
-        run: bash tools/check_final.sh out/03_casino_${{ matrix.light }}_1080x1920.mp4 $(ffprobe -v error -show_entries format=duration -of csv=p=0 public/casino/mix.wav)
+        run: bash tools/check_final.sh out/${{ inputs.video }}_${{ matrix.light }}_1080x1920.mp4 $(ffprobe -v error -show_entries format=duration -of csv=p=0 public/${{ inputs.video }}/mix.wav)
 
       - name: Upload final MP4
         uses: actions/upload-artifact@v4
         with:
           name: casino-${{ matrix.light }}-1080x1920
-          path: out/03_casino_${{ matrix.light }}_1080x1920.mp4
+          path: out/${{ inputs.video }}_${{ matrix.light }}_1080x1920.mp4
           if-no-files-found: error
           retention-days: 14

@@ -1,0 +1,8 @@
+{
+  "video": "99_voice_test",
+  "scenes": [
+    {"id": "hook", "lines": [
+      {"speaker": "narr", "text": "A tiny clock stopped at midnight, and the whole town started arguing about time.", "pause": 0.35, "style": "curious"}
+    ]}
+  ]
+}
