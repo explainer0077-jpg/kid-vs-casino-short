@@ -50,14 +50,15 @@ real audio track. Dialogue is audible, not just subtitled; word-synced captions 
 This repository now carries the reusable professional narration pipeline:
 
 - `tools/script.json` — scene-level script (`scenes[].lines[]` with speaker, text, pause, style).
-- `audio.config.json` — ElevenLabs provider, default voice, per-speaker voice IDs, model, voice settings and delivery styles. No key is stored here.
-- `tools/elevenlabs/generate_narration.mjs` — official ElevenLabs TTS, caching by hash of script+voice+settings, retry/backoff on 429/5xx, hard failure on missing key/API error, ffprobe validation, word/scene timing output.
+- `audio.config.json` — **Google TTS is the default provider** (`"provider": "google_tts"`), with per-speaker pitch/speed; ElevenLabs voice IDs, model and settings are kept for opt-in use. No key is stored here.
+- `tools/build_audio.mjs` — provider dispatcher: Google TTS by default, ElevenLabs via `tools/elevenlabs.config.json`.
+- `tools/google_tts/generate_narration.mjs` — restored original TTS endpoint, cache by script+settings, pitch/speed, ffprobe validation, word/scene timing.
+- `tools/elevenlabs/generate_narration.mjs` — official ElevenLabs TTS, cached, retries, hard failure when explicitly enabled. Kept intact for later.
 - `tools/elevenlabs/mix_audio.mjs` — mixes narration with optional music/SFX beds, loudnorm to −14 LUFS, validates duration and audio stream.
-- `tools/elevenlabs/build_audio.mjs` — one command: narration → mix → Remotion `timeline.ts`.
 
-Run `npm run narrate` (or `npm run narrate:force` to ignore cache). `ELEVENLABS_API_KEY` must be set locally or supplied by the GitHub repository secret. There is deliberately **no fallback provider**.
+Run `npm run narrate` (or `npm run narrate:force`). No API key is needed and ElevenLabs errors cannot block production. Use `npm run narrate:elevenlabs` only when you deliberately switch providers; its key comes from `ELEVENLABS_API_KEY` / the repository secret.
 
-The committed `public/casino/mix.wav` was produced by the legacy Google-TTS builder (`tools/build_audio.py`) before this upgrade; it is retained untouched so the existing video is unchanged. Regenerating with ElevenLabs is opt-in via the workflow input `regenerate_narration`.
+The committed `public/casino/mix.wav` is the finished Short's audio and is left untouched. All storytelling, hook, retention, animation, camera, sound-design and QC upgrades remain in force.
 
 ## GitHub Actions
 

@@ -15,7 +15,7 @@ on:
           - Full
           - Both
       regenerate_narration:
-        description: 'Regenerate narration with ElevenLabs (otherwise use committed cached audio)'
+        description: 'Regenerate narration from approved script (Google TTS default; cached audio otherwise)'
         required: false
         default: false
         type: boolean
@@ -30,7 +30,7 @@ on:
         default: 'tools/script.json'
         type: string
       audio_config:
-        description: 'ElevenLabs audio config JSON'
+        description: 'Narration config JSON (Google TTS default; ElevenLabs opt-in)'
         required: false
         default: 'audio.config.json'
         type: string
@@ -47,7 +47,7 @@ env:
 
 jobs:
   narration:
-    name: Generate ElevenLabs narration (opt-in)
+    name: Generate narration (Google TTS default, ElevenLabs opt-in)
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -76,11 +76,11 @@ jobs:
 
       - name: Generate narration from approved script
         if: inputs.regenerate_narration
-        run: node tools/elevenlabs/build_audio.mjs --video "${{ inputs.video }}" --script "${{ inputs.script }}" --config "${{ inputs.audio_config }}" --force
+        run: node tools/build_audio.mjs --video "${{ inputs.video }}" --script "${{ inputs.script }}" --config "${{ inputs.audio_config }}" --force
 
       - name: Use committed cached narration
         if: ${{ !inputs.regenerate_narration }}
-        run: echo "Using committed public/${{ inputs.video }}/mix.wav (ElevenLabs cache). No API call made."
+        run: echo "Using committed public/${{ inputs.video }}/mix.wav. No TTS API call made."
 
       - name: Upload regenerated narration
         if: inputs.regenerate_narration
